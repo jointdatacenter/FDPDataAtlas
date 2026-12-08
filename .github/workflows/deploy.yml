@@ -1,0 +1,73 @@
+name: Deploy Shiny app
+on:
+  workflow_call:
+    inputs:
+      repository:
+        type: string
+        default: ${{ github.repository }}
+      ref:
+        type: string
+        default: ${{ github.ref }}
+      working-directory:
+        type: string
+        required: true
+      rsconnect-app-name:
+        type: string
+        required: true
+      rsconnect-account-name:
+        type: string
+        required: true
+      environment:
+        type: string
+        required: true
+      install-package:
+        type: boolean
+        default: false
+    secrets:
+      rsconnect-account-token:
+        required: true
+      rsconnect-account-secret:
+        required: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.environment }}
+      url: https://${{ inputs.rsconnect-account-name }}.shinyapps.io/${{ inputs.rsconnect-app-name }}
+    env:
+      RSCONNECT_VERSION: '1.12.0'
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ inputs.repository }}
+          ref: ${{ inputs.ref }}
+      - uses: r-lib/actions/setup-r@v2
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: |
+            rsconnect@${{ env.RSCONNECT_VERSION }}
+            devtools
+            sessioninfo
+      - name: Install package
+        if: inputs.install-package
+        env:
+          APP_REPOSITORY: ${{ inputs.repository }}
+          APP_REF: ${{ inputs.ref }}
+        run: pak::pkg_install(sprintf("github::%s@%s", Sys.getenv("APP_REPOSITORY"), Sys.getenv("APP_REF")))
+        shell: Rscript {0}
+      - name: Deploy to shinyapps.io
+        working-directory: ${{ inputs.working-directory }}
+        env:
+          SHINY_ACC_NAME: ${{ inputs.rsconnect-account-name }}
+          SHINY_APP_NAME: ${{ inputs.rsconnect-app-name }}
+          TOKEN: ${{ secrets.rsconnect-account-token }}
+          SECRET: ${{ secrets.rsconnect-account-secret }}
+        run: |
+          stopifnot(packageVersion("rsconnect") == Sys.getenv("RSCONNECT_VERSION"))
+          rsconnect::setAccountInfo(name = Sys.getenv("SHINY_ACC_NAME"),
+                                    token = Sys.getenv("TOKEN"), secret = Sys.getenv("SECRET"))
+          rsconnect::deployApp(appName = Sys.getenv("SHINY_APP_NAME"), forceUpdate = TRUE)
+        shell: Rscript {0}
