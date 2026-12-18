@@ -1,3 +1,7 @@
-# Forced Displacement Microdata (FDM) for mapping microdata on forcibly displaced people
+# Forced Displacement Microdata (FDM) Atlas
 
-This package is a variant of the [original eviatlas package](https://github.com/ESHackathon/eviatlas) and created to visualize data gaps in micro-level data on forcibly displaced people (FDP). To launch an app, you need to run vignettes/run_app.Rmd. The dashboard app is available from [https://datanalytics.worldbank.org/fdmatlas/](https://datanalytics.worldbank.org/fdmatlas/).
+The [FDM Atlas dashboard](https://datanalytics.worldbank.org/fdmatlas/) helps users explore survey coverage and identify data gaps for refugees and internally displaced people by country, year and topic.
+
+The [World Bank–UNHCR Joint Data Center on Forced Displacement (JDC)](https://www.jointdatacenter.org/forced-displacement-microdata/) developed the Atlas using the [eviatlas](https://github.com/ESHackathon/eviatlas) R package. See [LICENSE](LICENSE) for the GNU GPL.
+
+After installing the package and its dependencies, including Shiny 1.16.0 or later, run `FDPDataAtlas::runShiny()` in R.

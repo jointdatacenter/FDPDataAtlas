@@ -1,0 +1,20 @@
+name: Basemap regression tests
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  basemap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install base R
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends r-base-core
+      - run: Rscript --vanilla tests/basemap.R

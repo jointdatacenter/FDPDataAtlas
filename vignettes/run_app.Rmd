@@ -76,11 +76,8 @@ load_all()
 runShiny()
 ```
 
-Lastly, launch the app but make sure that you first install FDPDataAtlas through install_github("takaakimasaki/FDPDataAtlas") otherwise it returns an error. 
-
-To install FDPDataAtlas afresh from GitHub, you need to restart your RStudio.
-```{r}
-#remotes::install_github("takaakimasaki/FDPDataAtlas") 
+Install this checkout with `R CMD INSTALL .` from the repository root, then launch the app in a fresh R session.
+```{r, eval=FALSE}
 library(FDPDataAtlas)
 runShiny()
 ```

@@ -9,7 +9,9 @@ Authors@R:
            person(given = "Martin",family = "Westgate", role = c("aut"),  email = "martinjwestgate@gmail.com",
            comment = c(ORCID = "0000-0003-0854-2034")),
            person(given = "Andrew", family = "Feierman", role = c("aut")))
-Description: This package is a shiny app for visualising datasets produced by systematic mapping. You can access the app at: (<https://estech.shinyapps.io/eviatlas/>).
+Description: The Forced Displacement Microdata (FDM) Atlas is a Shiny app
+    for exploring survey coverage and data gaps for forcibly displaced people.
+URL: https://datanalytics.worldbank.org/fdmatlas/
 License: GPL (>= 3) + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
@@ -23,7 +25,7 @@ Imports:
     leafem,
     sf,
     viridis,
-    shiny,
+    shiny (>= 1.16.0),
     shinydashboard,
     shinyWidgets,
     shinyBS,
@@ -35,6 +37,7 @@ Imports:
     DT,
     magrittr,
     ggplot2,
+    forcats,
     dplyr,
     stringr,
     tidyr,
