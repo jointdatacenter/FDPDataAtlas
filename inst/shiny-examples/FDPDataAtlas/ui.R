@@ -20,8 +20,6 @@
   library(FDPDataAtlas)
   library(shinyjs)
   
-  easyprint_js_file <- "https://cdn.jsdelivr.net/gh/rowanwins/leaflet-easyPrint@gh-pages/dist/bundle.js"
-  
   # sidebar
   sidebar <- dashboardSidebar(
     sidebarMenu(
@@ -62,7 +60,7 @@
     tags$head(
       includeHTML("www/google-analytics.html"),
       tags$title("Forced Displacement Microdata"),
-      tags$script(src = easyprint_js_file)
+      tags$script(src = "page-views.js")
     ),
     tags$style(
       type = "text/css",

@@ -1,4 +1,4 @@
-name: Basemap regression tests
+name: Atlas regression tests
 
 on: pull_request
 
@@ -6,15 +6,16 @@ permissions:
   contents: read
 
 jobs:
-  basemap:
+  tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - name: Install base R
+      - name: Install R and htmltools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends r-base-core
+          sudo apt-get install -y --no-install-recommends r-base-core r-cran-htmltools
       - run: Rscript --vanilla tests/basemap.R
+      - run: Rscript --vanilla tests/sidebar.R

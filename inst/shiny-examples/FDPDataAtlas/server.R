@@ -26,6 +26,7 @@ library(shinyjs)
 source("gendescplot.R")
 source("genheatmap.R")
 source("basemap.R")
+source("sidebar.R")
 
 get_cols_for_plot <- function(df) {
   list_cols <- colnames(df %>%
@@ -51,35 +52,22 @@ get_cols_for_plot <- function(df) {
   
 }
 
-push_virtual_page_view <- function(load_type, page_path, page_title) {
-  js <- sprintf(
-    "dataLayer.push({
-      'event': 'virtual_page_view',
-      'load_type': '%s',
-      'page_path': '/%s',
-      'pageTitle': '%s',
-      'hostname': window.location.hostname,
-      'content_language': 'EN'
-    });",
-    load_type, page_path, page_title
-  )
-  shinyjs::runjs(js)
-}
-
 # general config
 start_text <- read_file("www/AboutEvi.html")
 max_file_size_mb <- 100
 options(shiny.maxRequestSize = max_file_size_mb * 1024 ^ 2)
 shinyServer(function(input, output, session) {
   session$onFlushed(function() {
-    push_virtual_page_view("full-page-load", "home", "FDP Data Atlas - home")
+    push_virtual_page_view(session, "full-page-load", "home")
   }, once = TRUE)
 
   observeEvent(input$main_sidebar, {
-    push_virtual_page_view("spa-page-load", input$main_sidebar, paste("FDP Data Atlas -", input$main_sidebar))
+    tab <- input$main_sidebar
+    req(is_atlas_tab(tab))
+    push_virtual_page_view(session, "spa-page-load", tab)
     # The tables are drawn while their tab is hidden, so their column widths
     # are measured as zero; recalculate them once the tab is visible.
-    if (input$main_sidebar %in% c("data", "data-dictionary")) {
+    if (tab %in% c("data", "data-dictionary")) {
       shinyjs::runjs("setTimeout(function() { $($.fn.dataTable.tables(true)).DataTable().columns.adjust(); }, 200);")
     }
   }, ignoreInit = TRUE)
@@ -366,58 +354,7 @@ sys_map <- function(studies_data) {
          return(p("No survey available for this country."))
        }
        
-       nation_names <- filtered_data$nation_name
-       statement_titles <- filtered_data$statement_title
-       data_urls <- filtered_data$data_url
-       nation_abbreviation <- filtered_data$nation_abbreviation
-       abstract <- filtered_data$abstract
-       
-       text_to_display <-
-         paste0("<h3>", head(filtered_data$nation_name, 1), "</h3>")
-       
-       for (i in 1:length(nation_names)) {
-         unique_id <- paste0("info", i)
-         text_to_display <- paste0(
-           text_to_display,
-           "<div>",
-           "<a href='javascript:void(0);' onclick='toggleInfo(\"",
-           unique_id,
-           "\");'>",
-           statement_titles[i],
-           "</a>",
-           "<div id='",
-           unique_id,
-           "' style='display:none;'>",
-           "URL: ",
-           "<a target='_blank' href='",
-           data_urls[i],
-           "'>",
-           data_urls[i],
-           "</a><br/>",
-           "Abstract: ",
-           abstract[i],
-           "<br/>",
-           "</div>",
-           "</div>",
-           "<br>"
-         )
-       }
-       
-       text_to_display <- paste0(
-         "<script>",
-         "function toggleInfo(id) {",
-         "var x = document.getElementById(id);",
-         "if (x.style.display === 'none') {",
-         "x.style.display = 'block';",
-         "} else {",
-         "x.style.display = 'none';",
-         "}",
-         "}",
-         "</script>",
-         text_to_display
-       )
-       
-       return(HTML(text_to_display))
+       country_details(filtered_data)
      }
    })
    
